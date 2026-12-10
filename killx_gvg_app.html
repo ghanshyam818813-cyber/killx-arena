@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KILLX TOURNAMENT ARENA</title>
+  <style>
+    :root {
+      --bg-main: #07080a;
+      --bg-card: #111318;
+      --bg-card-2: #161920;
+      --bg-input: #0c0e13;
+      --gold: #f5b400;
+      --gold-bright: #ffd038;
+      --gold-dim: rgba(245, 180, 0, 0.16);
+      --gold-border: rgba(245, 180, 0, 0.34);
+      --text-main: #f4f5f7;
+      --text-muted: #9aa2b1;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-gold: 0 10px 28px rgba(245, 180, 0, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg-main); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; min-height: 100vh; line-height: 1.45; overflow-x: hidden; }
+    body { background-image: radial-gradient(circle at 50% -10%, rgba(245, 180, 0, 0.14), transparent 48%), linear-gradient(180deg, #07080a 0%, #090b0f 100%); }
+    .app-shell { max-width: 520px; margin: 0 auto; min-height: 100vh; padding: 14px 14px 36px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(17, 19, 24, 0.94); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 10px 12px; position: sticky; top: 10px; z-index: 40; backdrop-filter: blur(10px); }
+    .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; color: var(--text-main); cursor: pointer; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mode-pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--gold-border); background: rgba(245, 180, 0, 0.08); color: var(--gold-bright); white-space: nowrap; }
+    .mode-pill.cloud { border-color: rgba(34, 197, 94, 0.4); background: var(--green-bg); color: #86efac; }
+    .hdr-btn { border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--text-main); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; }
+    .hdr-btn.gold-outline { border-color: var(--gold-border); color: var(--gold-bright); background: rgba(245, 180, 0, 0.08); }
+    .hdr-btn.active { background: var(--gold); color: #0b0c0e; border-color: var(--gold); }
+    .screen { display: none; margin-top: 16px; }
+    .screen.active { display: block; }
+    .hero-card { background: linear-gradient(170deg, rgba(28, 23, 12, 0.88) 0%, #111318 42%, #0d0f14 100%); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 22px 18px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5); }
+    .tag-pill { display: inline-flex; font-size: 10px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--gold-bright); background: rgba(245, 180, 0, 0.12); border: 1px solid var(--gold-border); padding: 5px 11px; border-radius: 999px; margin-bottom: 16px; }
+    .hero-title { font-size: 28px; font-weight: 900; line-height: 1.15; color: #ffffff; }
+    .hero-title span { color: var(--gold); display: block; margin-top: 2px; }
+    .hero-desc { margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .step-badge { font-size: 11px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.6px; text-transform: uppercase; }
+    .card-title { font-size: 17px; font-weight: 800; color: #ffffff; }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .back-link { background: var(--bg-card-2); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: var(--radius-sm); cursor: pointer; }
+    .mode-list { display: flex; flex-direction: column; gap: 10px; }
+    .mode-card { background: var(--bg-input); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; cursor: pointer; }
+    .mode-card.selected { border-color: var(--gold); background: linear-gradient(145deg, rgba(245, 180, 0, 0.14), rgba(20, 23, 30, 0.95)); }
+    .mode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mode-name { font-size: 15px; font-weight: 800; color: #ffffff; }
+    .mode-check { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--bg-card-2); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+    .mode-card.selected .mode-check { background: var(--gold); color: #0b0c0e; border-color: var(--gold); }
+    .mode-pricing { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .price-chip { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .price-chip.win { border-color: var(--gold-border); color: var(--gold-bright); }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 11px 12px; color: var(--text-main); font-size: 14px; outline: none; }
+    .form-input:focus { border-color: var(--gold); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .reg-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .back-modes-btn { background: var(--bg-card-2); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 8px 11px; border-radius: var(--radius-sm); cursor: pointer; line-height: 1.25; }
+    .step3-meta-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--gold-bright); text-align: right; line-height: 1.3; }
+    .step3-main-heading { font-size: 20px; font-weight: 900; text-transform: uppercase; color: #ffffff; margin-bottom: 12px; }
+    .selected-mode-banner { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .smb-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .smb-value { font-size: 14px; font-weight: 900; color: #ffffff; margin-top: 2px; }
+    .smb-fee { font-size: 12px; font-weight: 800; color: var(--gold-bright); margin-top: 2px; text-align: right; }
+    .player-block { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px; }
+    .player-block-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--gold-bright); margin-bottom: 10px; }
+    .btn-primary { width: 100%; border: none; border-radius: var(--radius-md); padding: 13px 16px; background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #090a0d; font-size: 14px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer; box-shadow: var(--shadow-gold); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary { width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 11px 14px; background: var(--bg-card-2); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-accept { flex: 1; border: none; border-radius: var(--radius-sm); padding: 10px 12px; background: var(--green); color: #06210f; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .btn-reject { flex: 1; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--red-bg); color: #fca5a5; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .pay-box { background: var(--bg-input); border: 1px solid var(--gold-border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; }
+    .pay-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .pay-row:last-child { margin-bottom: 0; }
+    .pay-number { font-size: 17px; font-weight: 900; color: var(--gold-bright); }
+    .copy-btn { border: 1px solid var(--gold-border); background: var(--gold-dim); color: var(--gold-bright); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+    .proof-preview-wrap { margin-top: 10px; background: var(--bg-card); border: 1px dashed var(--gold-border); border-radius: var(--radius-md); padding: 10px; text-align: center; }
+    .proof-preview-img { max-width: 100%; max-height: 230px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border-subtle); }
+    .status-badge { display: inline-block; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+    .status-PENDING { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .status-CONFIRMED { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .status-REJECTED { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .notice-box { margin-top: 12px; border-radius: var(--radius-md); padding: 12px; font-size: 12px; border: 1px solid var(--border-subtle); background: var(--bg-input); }
+    .entry-card { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; }
+    .entry-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .entry-name { font-size: 14px; font-weight: 800; color: #ffffff; }
+    .entry-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .entry-thumb { max-width: 100%; max-height: 180px; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border-subtle); display: block; }
+    .locked-pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-card-2); color: var(--text-muted); border: 1px solid var(--border-subtle); margin-top: 6px; }
+    .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mini-stat { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px; text-align: center; }
+    .mini-stat-num { font-size: 15px; font-weight: 900; color: var(--gold-bright); }
+    .mini-stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .row-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #171a22; color: #ffffff; border: 1px solid var(--gold-border); padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 99; max-width: 90vw; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty-msg { text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px 10px; background: var(--bg-input); border-radius: var(--radius-md); border: 1px dashed var(--border-subtle); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div id="brandHomeBtn"><div class="brand-title">KILLX ARENA</div></div>
+      <div class="header-actions">
+        <span class="mode-pill" id="modeBadge">Local Mode</span>
+        <button type="button" class="hdr-btn gold-outline" id="myCustomBtn">MY CUSTOM</button>
+        <button type="button" class="hdr-btn" id="adminHeaderBtn">Admin</button>
+      </div>
+    </header>
+    <section class="screen active" id="screen-home">
+      <div class="hero-card">
+        <div class="tag-pill">&#9733; OFFICIAL ESPORTS ARENA</div>
+        <h1 class="hero-title">Welcome to<span>KILLX</span></h1>
+        <p class="hero-desc">Compete in high-intensity custom rooms in KILLX TOURNAMENT. Select your mode, enter your player details, complete payment, and upload your payment proof.</p>
+        <div style="margin-top:20px;"><button type="button" class="btn-primary" id="startArenaBtn">START ARENA &rarr;</button></div>
+      </div>
+    </section>
+    <section class="screen" id="screen-mode">
+      <div class="card">
+        <div class="card-head"><div><div class="step-badge">Step 2 &bull; Select Mode</div><div class="card-title">Choose Match Format</div></div><button type="button" class="back-link" data-back="screen-home">&larr; Back</button></div>
+        <div class="mode-list">
+          <div class="mode-card" data-mode="SOLO"><div class="mode-top"><div class="mode-name">SOLO (1 vs 1)</div><div class="mode-check" id="check-SOLO">SELECT</div></div><div class="mode-pricing"><span class="price-chip">Entry: &#8377;20</span><span class="price-chip win">Win: &#8377;35</span></div></div>
+          <div class="mode-card" data-mode="DUO"><div class="mode-top"><div class="mode-name">DUO (2 vs 2)</div><div class="mode-check" id="check-DUO">SELECT</div></div><div class="mode-pricing"><span class="price-chip">Entry: &#8377;30</span><span class="price-chip win">Win: &#8377;55</span></div></div>
+          <div class="mode-card" data-mode="SQUAD"><div class="mode-top"><div class="mode-name">SQUAD (4 vs 4)</div><div class="mode-check" id="check-SQUAD">SELECT</div></div><div class="mode-pricing"><span class="price-chip">Entry: &#8377;40</span><span class="price-chip win">Win: &#8377;75</span></div></div>
+        </div>
+        <div style="margin-top:16px;"><button type="button" class="btn-primary" id="confirmNextBtn" disabled>CONFIRM &amp; NEXT</button></div>
+      </div>
+    </section>
+    <section class="screen" id="screen-players">
+      <div class="card">
+        <div class="reg-top-row"><button type="button" class="back-modes-btn" data-back="screen-mode">&larr; BACK TO<br>MODES</button><div class="step3-meta-tag" id="step3MetaTag">STEP 3 &bull;<br>REGISTRATION</div></div>
+        <h2 class="step3-main-heading">PLAYER DETAILS</h2>
+        <div class="selected-mode-banner"><div><div class="smb-label">SELECTED MODE</div><div class="smb-value" id="step3ModeName">SOLO (1 vs 1)</div></div><div><div class="smb-label" style="text-align:right;">FEE &amp; PRIZE</div><div class="smb-fee" id="step3FeePrize">Entry &#8377;20 &bull; Win &#8377;35</div></div></div>
+        <div id="playerInputsContainer"></div>
+        <div class="form-group"><label class="form-label" for="whatsappInput">WHATSAPP NUMBER</label><input type="tel" class="form-input" id="whatsappInput" placeholder="Enter 10-digit WhatsApp Number" maxlength="15" /></div>
+        <button type="button" class="btn-primary" id="payFeesBtn">PAY FEES</button>
+      </div>
+    </section>
+        <section class="screen" id="screen-payment">
+      <div class="card">
+        <div class="card-head"><div><div class="step-badge">Step 4 &bull; Payment &amp; Proof</div><div class="card-title">Pay Entry Fee</div></div><button type="button" class="back-link" data-back="screen-players">&larr; Back</button></div>
+        <div class="pay-box">
+          <div class="pay-row"><span class="card-sub">Selected Mode</span><strong id="summaryModeText" style="color:#fff;">SOLO (1 vs 1)</strong></div>
+          <div class="pay-row"><span class="card-sub">Entry Fee / Win Prize</span><strong id="summaryFeeText" style="color:var(--gold-bright);">&#8377;20 / Win &#8377;35</strong></div>
+          <div class="pay-row"><span class="card-sub">Payment Mobile Number</span><div style="display:flex;align-items:center;gap:8px;"><span class="pay-number" id="displayPaymentNumber">8189091936</span><button type="button" class="copy-btn" id="copyNumberBtn">COPY</button></div></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="paymentProofInput">Upload Payment Proof (Screenshot) *</label><input type="file" accept="image/*" class="form-input" id="paymentProofInput" style="padding:9px;" /><div class="proof-preview-wrap" id="proofPreviewBox" style="display:none;"><div class="card-sub" id="proofFileName"></div><img id="proofPreviewImg" class="proof-preview-img" alt="Payment Proof Preview" /></div></div>
+        <button type="button" class="btn-primary" id="submitRegBtn">SUBMIT REGISTRATION</button>
+        <div id="submittedResultBox" style="display:none;"></div>
+      </div>
+    </section>
+    <section class="screen" id="screen-mycustom">
+      <div class="card">
+        <div class="card-head"><div><div class="step-badge">Player Status Lookup</div><div class="card-title">MY CUSTOM</div></div><button type="button" class="back-link" id="myCustomBackBtn">&larr; Back</button></div>
+        <p class="card-sub" style="margin-bottom:12px;">Enter your In-Game UID, Player Name, or WhatsApp Number to check your registration status.</p>
+        <div class="form-group"><input type="text" class="form-input" id="statusLookupInput" placeholder="Enter UID, Name, or WhatsApp number" /></div>
+        <button type="button" class="btn-primary" id="checkStatusBtn">CHECK STATUS</button>
+        <div id="statusLookupResults" style="margin-top:14px;"></div>
+      </div>
+    </section>
+    <section class="screen" id="screen-admin">
+      <div class="card" id="adminPinCard">
+        <div class="card-head"><div><div class="step-badge">Restricted Access</div><div class="card-title">Admin Login</div></div><button type="button" class="back-link" id="adminPinBackBtn">&larr; Back</button></div>
+        <div class="form-group"><label class="form-label" for="adminPinInput">Enter Admin PIN</label><input type="password" class="form-input" id="adminPinInput" placeholder="Enter PIN" maxlength="12" /></div>
+        <button type="button" class="btn-primary" id="unlockAdminBtn">UNLOCK ADMIN</button>
+      </div>
+      <div id="adminPanelContent" style="display:none;">
+        <div class="card">
+          <div class="card-head"><div><div class="step-badge">Admin Controls &bull; Auto-Locks On Exit</div><div class="card-title">ADMIN &amp; FIRESTORE</div></div><button type="button" class="back-link" id="lockAndExitAdminBtn">&larr; Lock &amp; Back</button></div>
+          <div class="admin-stats"><div class="mini-stat"><div class="mini-stat-num" id="statPendingCount">0</div><div class="mini-stat-lbl">Pending</div></div><div class="mini-stat"><div class="mini-stat-num" id="statConfirmedCount">0</div><div class="mini-stat-lbl">Confirmed</div></div><div class="mini-stat"><div class="mini-stat-num" id="statRejectedCount">0</div><div class="mini-stat-lbl">Rejected</div></div></div>
+          <div class="form-group"><label class="form-label" for="settingPayNumber">Payment Mobile Number</label><input type="text" class="form-input" id="settingPayNumber" placeholder="8189091936" /></div>
+          <div class="grid-2"><div class="form-group"><label class="form-label" for="fbApiKey">Firebase apiKey</label><input type="text" class="form-input" id="fbApiKey" placeholder="Optional" /></div><div class="form-group"><label class="form-label" for="fbAuthDomain">Firebase authDomain</label><input type="text" class="form-input" id="fbAuthDomain" placeholder="Optional" /></div></div>
+          <div class="grid-2"><div class="form-group"><label class="form-label" for="fbProjectId">Firebase projectId</label><input type="text" class="form-input" id="fbProjectId" placeholder="Optional" /></div><div class="form-group"><label class="form-label" for="fbAppId">Firebase appId</label><input type="text" class="form-input" id="fbAppId" placeholder="Optional" /></div></div>
+          <div class="row-actions"><button type="button" class="btn-primary" id="saveSettingsBtn">SAVE SETTINGS</button><button type="button" class="btn-secondary" id="refreshEntriesBtn" style="max-width:150px;">Refresh Entries</button></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="step-badge">One-Time Locked Decision</div><div class="card-title" id="submittedEntriesHeading">SUBMITTED ENTRIES (0)</div></div></div><div id="adminEntriesList"></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toastBox"></div>
+  <script>
+    (function () {
+      const ADMIN_PIN = "8953";
+      const STORAGE_KEYS = { ENTRIES: "killx_gvg_entries_v1", SETTINGS: "killx_gvg_settings_v1" };
+      const MODE_CONFIG = {
+        SOLO: { label: "SOLO (1 vs 1)", players: 1, fee: 20, win: 35 },
+        DUO: { label: "DUO (2 vs 2)", players: 1, fee: 30, win: 55 },
+        SQUAD: { label: "SQUAD (4 vs 4)", players: 1, fee: 40, win: 75 }
+      };
+      let currentScreen = "screen-home", previousScreen = "screen-home", selectedMode = null;
+      let proofDataUrl = "", proofFileNameText = "", adminUnlocked = false, cloudSyncEnabled = false, firestoreDb = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toastBox");
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+      function getSettings() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || "{}");
+          return { paymentNumber: (p.paymentNumber || "8189091936").trim(), apiKey: (p.apiKey || "").trim(), authDomain: (p.authDomain || "").trim(), projectId: (p.projectId || "").trim(), appId: (p.appId || "").trim() };
+        } catch (e) { return { paymentNumber: "8189091936", apiKey: "", authDomain: "", projectId: "", appId: "" }; }
+      }
+      function saveSettingsToStorage(s) { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s)); } catch (e) {} }
+      function getLocalEntries() { try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENTRIES) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+      function saveLocalEntries(list) { try { localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(list)); } catch (e) {} }
+      function updateModeBadge() {
+        const b = document.getElementById("modeBadge");
+        b.textContent = cloudSyncEnabled ? "Firestore" : "Local Mode";
+        b.classList.toggle("cloud", cloudSyncEnabled);
+      }
+      function applySettingsToUI() {
+        const s = getSettings();
+        document.getElementById("displayPaymentNumber").textContent = s.paymentNumber || "8189091936";
+        document.getElementById("settingPayNumber").value = s.paymentNumber || "8189091936";
+        document.getElementById("fbApiKey").value = s.apiKey;
+        document.getElementById("fbAuthDomain").value = s.authDomain;
+        document.getElementById("fbProjectId").value = s.projectId;
+        document.getElementById("fbAppId").value = s.appId;
+      }
+      async function tryInitFirestore(settings) {
+        cloudSyncEnabled = false; firestoreDb = null;
+        if (!settings.apiKey || !settings.projectId || !settings.appId) { updateModeBadge(); return; }
+        try {
+          const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+          const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+          const appName = "killx_gvg_cloud_app";
+          let fbApp; try { fbApp = appMod.getApp(appName); } catch (_) { fbApp = appMod.initializeApp({ apiKey: settings.apiKey, authDomain: settings.authDomain || `${settings.projectId}.firebaseapp.com`, projectId: settings.projectId, appId: settings.appId }, appName); }
+          firestoreDb = { db: fsMod.getFirestore(fbApp), collection: fsMod.collection, getDocs: fsMod.getDocs, setDoc: fsMod.setDoc, doc: fsMod.doc };
+          cloudSyncEnabled = true;
+        } catch (e) { cloudSyncEnabled = false; firestoreDb = null; }
+        updateModeBadge();
+      }
+      async function loadAllEntries() {
+        const local = getLocalEntries();
+        if (!cloudSyncEnabled || !firestoreDb) return local;
+        try {
+          const snap = await firestoreDb.getDocs(firestoreDb.collection(firestoreDb.db, "killx_gvg_entries"));
+          const map = new Map(); local.forEach((x) => map.set(x.id, x));
+          snap.forEach((d) => { const data = d.data(); if (data && data.id) map.set(data.id, data); });
+          const merged = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocalEntries(merged); return merged;
+        } catch (e) { return local; }
+      }
+      async function persistEntry(entry) {
+        const list = getLocalEntries();
+        const idx = list.findIndex((x) => x.id === entry.id);
+        if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+        saveLocalEntries(list);
+        if (cloudSyncEnabled && firestoreDb) { try { await firestoreDb.setDoc(firestoreDb.doc(firestoreDb.db, "killx_gvg_entries", entry.id), entry); } catch (e) {} }
+      }
+      function lockAdminSession() {
+        adminUnlocked = false;
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinCard").style.display = "block";
+        document.getElementById("adminPanelContent").style.display = "none";
+        document.getElementById("adminHeaderBtn").classList.remove("active");
+      }
+      function showScreen(targetId) {
+        if (currentScreen === "screen-admin" && targetId !== "screen-admin") lockAdminSession();
+        if (currentScreen !== targetId) previousScreen = currentScreen;
+        document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === targetId));
+        currentScreen = targetId;
+        document.getElementById("myCustomBtn").classList.toggle("active", targetId === "screen-mycustom");
+        if (targetId === "screen-admin" && adminUnlocked) document.getElementById("adminHeaderBtn").classList.add("active");
+        else if (targetId !== "screen-admin") document.getElementById("adminHeaderBtn").classList.remove("active");
+        if (targetId === "screen-payment") updatePaymentSummary();
+        else if (targetId === "screen-mycustom") renderStatusLookup();
+        else if (targetId === "screen-admin" && adminUnlocked) renderAdminEntries();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function selectMode(modeKey) {
+        if (!MODE_CONFIG[modeKey]) return;
+        selectedMode = modeKey;
+        document.querySelectorAll(".mode-card").forEach((c) => {
+          const sel = c.getAttribute("data-mode") === modeKey;
+          c.classList.toggle("selected", sel);
+          const chk = c.querySelector(".mode-check"); if (chk) chk.textContent = sel ? "SELECTED" : "SELECT";
+        });
+        document.getElementById("confirmNextBtn").disabled = false;
+      }
+      function esc(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function buildPlayerInputs() {
+        const cfg = MODE_CONFIG[selectedMode] || MODE_CONFIG.SOLO;
+        document.getElementById("step3MetaTag").innerHTML = `STEP 3 &bull;<br>${esc(selectedMode || "SOLO")}`;
+        document.getElementById("step3ModeName").textContent = cfg.label;
+        document.getElementById("step3FeePrize").textContent = `Entry ₹${cfg.fee} • Win ₹${cfg.win}`;
+        document.getElementById("playerInputsContainer").innerHTML = `
+          <div class="player-block">
+            <div class="player-block-title">PLAYER DETAILS</div>
+            <div class="form-group"><label class="form-label" for="pName_1">PLAYER NAME</label><input type="text" class="form-input" id="pName_1" placeholder="Enter Player Name" /></div>
+            <div class="form-group" style="margin-bottom:0;"><label class="form-label" for="pUid_1">PLAYER ID</label><input type="text" class="form-input" id="pUid_1" placeholder="Enter In-Game UID" /></div>
+          </div>`;
+      }
+      function collectPlayers() {
+        const name = (document.getElementById("pName_1")?.value || "").trim();
+        const uid = (document.getElementById("pUid_1")?.value || "").trim();
+        if (!name || !uid) return { error: "Please enter both Player Name and Player ID." };
+        return { players: [{ name, uid }] };
+      }
+      function updatePaymentSummary() {
+        const cfg = MODE_CONFIG[selectedMode] || MODE_CONFIG.SOLO;
+        const s = getSettings();
+        document.getElementById("summaryModeText").textContent = cfg.label;
+        document.getElementById("summaryFeeText").textContent = `₹${cfg.fee} / Win ₹${cfg.win}`;
+        document.getElementById("displayPaymentNumber").textContent = s.paymentNumber || "8189091936";
+      }
+      function resetProofInput() {
+        proofDataUrl = ""; proofFileNameText = "";
+        const f = document.getElementById("paymentProofInput"); if (f) f.value = "";
+        document.getElementById("proofPreviewBox").style.display = "none";
+        document.getElementById("proofFileName").textContent = "";
+        document.getElementById("proofPreviewImg").removeAttribute("src");
+      }
+      async function handleSubmitRegistration() {
+        if (!selectedMode) { showToast("Please select a mode first."); showScreen("screen-mode"); return; }
+        const col = collectPlayers(); if (col.error) { showToast(col.error); return; }
+        const wa = document.getElementById("whatsappInput").value.trim();
+        if (!wa || wa.length < 7) { showToast("Please enter a valid WhatsApp number."); return; }
+        if (!proofDataUrl) { showToast("Please upload a payment proof screenshot."); return; }
+        const cfg = MODE_CONFIG[selectedMode], s = getSettings();
+        const entry = {
+          id: "KX-" + Date.now().toString(36).toUpperCase(), mode: selectedMode, modeLabel: cfg.label,
+          fee: cfg.fee, win: cfg.win, players: col.players, whatsapp: wa, paidTo: s.paymentNumber || "8189091936",
+          proofImage: proofDataUrl, proofFileName: proofFileNameText || "payment_proof.jpg",
+          status: "PENDING", locked: false, adminMessage: "", createdAt: Date.now()
+        };
+        await persistEntry(entry);
+        const box = document.getElementById("submittedResultBox");
+        box.style.display = "block";
+        box.innerHTML = `<div class="notice-box" style="border-color:rgba(245,158,11,0.45);"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><strong style="color:#fff;">Registration Submitted</strong><span class="status-badge status-PENDING">PENDING</span></div><div class="card-sub" style="color:var(--text-main);">Request ID: <strong>${esc(entry.id)}</strong>. Check <strong>MY CUSTOM</strong> anytime for status updates.</div></div>`;
+        resetProofInput();
+        showToast("Registration submitted (PENDING)");
+      }
+      async function renderStatusLookup() {
+        const q = document.getElementById("statusLookupInput").value.trim().toLowerCase();
+        const out = document.getElementById("statusLookupResults");
+        const all = await loadAllEntries();
+        if (!all.length) { out.innerHTML = `<div class="empty-msg">No registrations found yet.</div>`; return; }
+        const matches = q ? all.filter((e) => (e.whatsapp || "").toLowerCase().includes(q) || (e.id || "").toLowerCase().includes(q) || (e.players || []).some((p) => (p.name || "").toLowerCase().includes(q) || (p.uid || "").toLowerCase().includes(q))) : all.slice(0, 10);
+        if (!matches.length) { out.innerHTML = `<div class="empty-msg">No matching request found for "${esc(q)}".</div>`; return; }
+        out.innerHTML = matches.map((item) => {
+          const pLine = (item.players || []).map((p) => `${esc(p.name)} (${esc(p.uid)})`).join(" • ");
+          const msg = item.adminMessage ? `<div class="notice-box" style="margin-top:8px;"><strong>Admin Message:</strong> ${esc(item.adminMessage)}</div>` : "";
+          return `<div class="entry-card"><div class="entry-top"><div><div class="entry-name">${esc(item.modeLabel || item.mode)} • ₹${item.fee}</div><div class="card-sub">ID: ${esc(item.id)} • WhatsApp: ${esc(item.whatsapp)}</div></div><span class="status-badge status-${esc(item.status)}">${esc(item.status)}</span></div><div class="entry-meta">${pLine}</div>${msg}</div>`;
+        }).join("");
+      }
+      async function renderAdminEntries() {
+        if (!adminUnlocked) return;
+        const entries = await loadAllEntries();
+        document.getElementById("statPendingCount").textContent = String(entries.filter((e) => e.status === "PENDING").length);
+        document.getElementById("statConfirmedCount").textContent = String(entries.filter((e) => e.status === "CONFIRMED").length);
+        document.getElementById("statRejectedCount").textContent = String(entries.filter((e) => e.status === "REJECTED").length);
+        document.getElementById("submittedEntriesHeading").textContent = `SUBMITTED ENTRIES (${entries.length})`;
+        const listEl = document.getElementById("adminEntriesList");
+        if (!entries.length) { listEl.innerHTML = `<div class="empty-msg">No submitted entries yet.</div>`; return; }
+        listEl.innerHTML = entries.map((entry) => {
+          const decided = Boolean(entry.locked) || entry.status === "CONFIRMED" || entry.status === "REJECTED";
+          const pTxt = (entry.players || []).map((p) => `${esc(p.name)} [UID: ${esc(p.uid)}]`).join(" | ");
+          const img = entry.proofImage ? `<img src="${entry.proofImage}" class="entry-thumb" alt="Payment Proof" />` : "";
+          const ctrl = decided
+            ? `${entry.adminMessage ? `<div class="card-sub" style="margin-top:6px;">Message: ${esc(entry.adminMessage)}</div>` : ""}<div class="locked-pill">DECISION LOCKED (${esc(entry.status)})</div>`
+            : `<div class="form-group" style="margin-top:8px;margin-bottom:6px;"><input type="text" class="form-input" id="adminMsg_${esc(entry.id)}" placeholder="Optional message for player" value="${esc(entry.adminMessage || "")}" /></div><div class="row-actions"><button type="button" class="btn-accept" data-decide="CONFIRMED" data-id="${esc(entry.id)}">ACCEPT (CONFIRM)</button><button type="button" class="btn-reject" data-decide="REJECTED" data-id="${esc(entry.id)}">REJECT</button></div>`;
+          return `<div class="entry-card"><div class="entry-top"><div><div class="entry-name">${esc(entry.modeLabel || entry.mode)} • Fee ₹${entry.fee}</div><div class="card-sub">ID: ${esc(entry.id)} • WhatsApp: ${esc(entry.whatsapp)}</div></div><span class="status-badge status-${esc(entry.status)}">${esc(entry.status)}</span></div><div class="entry-meta">${pTxt}</div><div class="entry-meta">Paid To: ${esc(entry.paidTo || "8189091936")}</div>${img}${ctrl}</div>`;
+        }).join("");
+      }
+      async function handleAdminDecision(entryId, decision) {
+        if (!adminUnlocked) { showToast("Unlock Admin first."); return; }
+               const entries = await loadAllEntries();
+        const target = entries.find((e) => e.id === entryId);
+        if (!target) { showToast("Entry not found."); return; }
+        if (target.locked || target.status === "CONFIRMED" || target.status === "REJECTED") { showToast("Decision is already locked."); renderAdminEntries(); return; }
+        target.status = decision; target.locked = true;
+        target.adminMessage = (document.getElementById(`adminMsg_${entryId}`)?.value || "").trim();
+        target.decidedAt = Date.now();
+        await persistEntry(target);
+        showToast(`Entry marked ${decision} & locked`);
+        await renderAdminEntries();
+      }
+
+      document.addEventListener("click", async (e) => {
+        const t = e.target; if (!t || !t.closest) return;
+        if (t.closest("#brandHomeBtn")) return showScreen("screen-home");
+        if (t.closest("#startArenaBtn")) return showScreen("screen-mode");
+        const back = t.closest("[data-back]"); if (back) return showScreen(back.getAttribute("data-back"));
+        const mc = t.closest(".mode-card"); if (mc) return selectMode(mc.getAttribute("data-mode"));
+        if (t.closest("#confirmNextBtn")) { if (!selectedMode) return showToast("Please select a mode."); buildPlayerInputs(); return showScreen("screen-players"); }
+        if (t.closest("#payFeesBtn")) {
+          const col = collectPlayers(); if (col.error) return showToast(col.error);
+          const wa = document.getElementById("whatsappInput").value.trim();
+          if (!wa || wa.length < 7) return showToast("Please enter a valid WhatsApp number.");
+          document.getElementById("submittedResultBox").style.display = "none";
+          return showScreen("screen-payment");
+        }
+        if (t.closest("#copyNumberBtn")) {
+          const num = document.getElementById("displayPaymentNumber").textContent.trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(() => showToast("Number copied")).catch(() => showToast(num));
+          else showToast(num);
+          return;
+        }
+        if (t.closest("#submitRegBtn")) return await handleSubmitRegistration();
+        if (t.closest("#myCustomBtn")) return showScreen(currentScreen === "screen-mycustom" ? (previousScreen && previousScreen !== "screen-mycustom" ? previousScreen : "screen-home") : "screen-mycustom");
+        if (t.closest("#myCustomBackBtn")) return showScreen(previousScreen && previousScreen !== "screen-mycustom" ? previousScreen : "screen-home");
+        if (t.closest("#checkStatusBtn")) return await renderStatusLookup();
+        if (t.closest("#adminHeaderBtn")) { lockAdminSession(); return showScreen(currentScreen === "screen-admin" ? "screen-home" : "screen-admin"); }
+        if (t.closest("#adminPinBackBtn")) { lockAdminSession(); return showScreen("screen-home"); }
+        if (t.closest("#unlockAdminBtn")) {
+          if (document.getElementById("adminPinInput").value.trim() !== ADMIN_PIN) return showToast("Incorrect Admin PIN.");
+          adminUnlocked = true;
+          document.getElementById("adminPinCard").style.display = "none";
+          document.getElementById("adminPanelContent").style.display = "block";
+          document.getElementById("adminHeaderBtn").classList.add("active");
+          applySettingsToUI(); await renderAdminEntries(); return showToast("Admin unlocked");
+        }
+        if (t.closest("#lockAndExitAdminBtn")) { lockAdminSession(); showScreen("screen-home"); return showToast("Admin locked"); }
+        if (t.closest("#saveSettingsBtn")) {
+          const next = { paymentNumber: document.getElementById("settingPayNumber").value.trim() || "8189091936", apiKey: document.getElementById("fbApiKey").value.trim(), authDomain: document.getElementById("fbAuthDomain").value.trim(), projectId: document.getElementById("fbProjectId").value.trim(), appId: document.getElementById("fbAppId").value.trim() };
+          saveSettingsToStorage(next); applySettingsToUI(); await tryInitFirestore(next); await renderAdminEntries();
+          return showToast(cloudSyncEnabled ? "Settings saved (Firestore active)" : "Settings saved (Local Mode)");
+        }
+        if (t.closest("#refreshEntriesBtn")) { await renderAdminEntries(); return showToast("Entries refreshed"); }
+        const dec = t.closest("[data-decide]"); if (dec && t.closest("#adminEntriesList")) return await handleAdminDecision(dec.getAttribute("data-id"), dec.getAttribute("data-decide"));
+      });
+
+      document.addEventListener("change", (ev) => {
+        if (ev.target && ev.target.id === "paymentProofInput") {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return resetProofInput();
+          proofFileNameText = file.name;
+          const r = new FileReader();
+          r.onload = (le) => {
+            proofDataUrl = le.target.result || "";
+            document.getElementById("proofFileName").textContent = `Uploaded: ${proofFileNameText}`;
+            document.getElementById("proofPreviewImg").src = proofDataUrl;
+            document.getElementById("proofPreviewBox").style.display = "block";
+          };
+          r.readAsDataURL(file);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => { if (e.target && e.target.id === "statusLookupInput" && e.key === "Enter") renderStatusLookup(); });
+      window.addEventListener("pagehide", () => { if (adminUnlocked) lockAdminSession(); });
+
+      const initS = getSettings();
+      applySettingsToUI();
+      tryInitFirestore(initS);
+    })();
+  </script>
+</body>
+</html>
