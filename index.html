@@ -210,11 +210,13 @@
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
+  
       function getSettings() {
         try {
           const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || "{}");
-          return { paymentNumber: (p.paymentNumber || "8189091936").trim(), apiKey: (p.apiKey || "").trim(), authDomain: (p.authDomain || "").trim(), projectId: (p.projectId || "").trim(), appId: (p.appId || "").trim() };
-        } catch (e) { return { paymentNumber: "8189091936", apiKey: "", authDomain: "", projectId: "", appId: "" }; }
+          return { paymentNumber: (p.paymentNumber || '8189091936').trim(), apiKey: (p.apiKey || 'APNI_API_KEY').trim(), authDomain: (p.authDomain || 'killx-turnament.firebaseapp.com').trim(), projectId: (p.projectId || 'killx-turnament').trim(), appId: (p.appId || 'APNI_APP_ID').trim() };
+        } catch (e) { return { paymentNumber: '8189091936', apiKey: 'APNI_API_KEY', authDomain: 'killx-turnament.firebaseapp.com', projectId: 'killx-turnament', appId: 'APNI_APP_ID' }; }
+        
       }
       function saveSettingsToStorage(s) { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s)); } catch (e) {} }
       function getLocalEntries() { try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENTRIES) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
